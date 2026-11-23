@@ -31,6 +31,8 @@
   return {week,rows,gap,tie:gap<.005,started:rows.some(r=>r.started),allFinal:rows.every(r=>r.final)};
  }
  const fmt=v=>Number.isFinite(v)?v.toFixed(2):'—';
+ // Alive managers by this week's projected finish, highest first (the lineup order in challenge-live.js).
+ window.hjLmsLiveRank=model=>{const d=lmsDanger(model);return d?[...d.rows].reverse().map(r=>r.id):null};
  const base=hjChLms;
  hjChLms=function(model){
   let html=base.apply(this,arguments);

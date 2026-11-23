@@ -51,3 +51,6 @@ PAYOUTS stays visible. Individual payout rows expand using the same player-grid 
 
 ## Perfect Lineup week rollover — October 13
 Keep the previous week's results until an NFL game involving at least one league-rostered player starts. Thursday night kickoff opens the new week only when a roster includes a player from that game; otherwise wait for the first later game involving a rostered player. Require ESPN in-game/postgame status and the matching NFL season/week, rather than the calendar or fantasy scoring-period rollover. Missing schedule data keeps the previous results visible. Remember a confirmed start through later roster changes, preserve manual historical-week selection, and use the existing refresh cadence. This display rule affects Perfect Lineup only.
+
+## Lineup order (Nov 23, 2026)
+Every challenge lineup reads left to right from first place to last (`hjChRanked` in `challenge-live.js`): Raffle by tickets, Titty/MVP/Overachiever by total (highest first), Optimizer by bench points (fewest first), Perfect Lineup by its own ranking. Last Man Standing puts the managers still alive first, ordered by this week's projected finish while a week is on (otherwise season points for), then the eliminated, most recently out first. Each manager keeps his league-order index for jacket color and art keys; only the order on screen changes.

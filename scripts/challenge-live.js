@@ -75,7 +75,7 @@ function hjChRaffle(model){
  for(const w of model.raffle)for(const t of w.winners)earned.get(t.id)?.push({week:w.week,score:w.score});
  // The best odds glow (ties share it); no crown, since a raffle has no leader until the draw.
  const most=Math.max(0,...names.map(n=>(earned.get(n.id)||[]).length));
- const figures=names.map((n,i)=>hjChRaffleFigure(n,i,earned.get(n.id)||[],total,most>0&&(earned.get(n.id)||[]).length===most)).join('');
+ const figures=hjChRanked(names,model.tickets.map(t=>t.id)).map(({n,i})=>hjChRaffleFigure(n,i,earned.get(n.id)||[],total,most>0&&(earned.get(n.id)||[]).length===most)).join('');
  const history=[...model.raffle].sort((a,b)=>b.week-a.week).map(w=>`<tr><td><b>Week ${w.week}</b></td><td>${w.winners.map(t=>hjChManager(t.short)).join(' ')}</td><td class="num"><b>${w.score.toFixed(2)}</b></td></tr>`).join('')||'<tr><td colspan="3" class="raffle-empty">Tickets appear when ESPN finalizes Week 1.</td></tr>';
  return hjChLineupView({id:'raffle-lineup',fitKey:'raffleFit',label:'Highest Scorer Raffle tickets by manager',figures,count:names.length})+`<h4 class="aw-sub challenge-sub">Weekly Highest Scorer</h4>`+hjChTable(['Week','Manager','Score'],history,'week-table');
 }
@@ -100,7 +100,7 @@ function hjChOver(model){
  const names=HJ_CHALLENGE_STATE.names,rows=model.totals.overachiever,byId=new Map(rows.map(r=>[r.id,r])),leaders=hjChLeaders(rows),top=rows[0]?.total??0;
  const maxAbs=Math.max(0,...rows.map(r=>Math.abs(r.total)));
  // The ground line is the projection: beat it and you rise on a pedestal, miss it and you sink into a pit.
- const figures=names.map((n,i)=>{
+ const figures=hjChRanked(names,rows.map(r=>r.id)).map(({n,i})=>{
   const r=byId.get(n.id)||{total:0,tie:0,missing:[],weeks:0},ratio=maxAbs?Math.abs(r.total)/maxAbs:0,neg=r.total<0,crown=leaders.has(n.id),behind=top-r.total;
   const label=`${esc(n.short)}: ${hjChSigned(r.total)} versus projections${crown?', current leader':`, ${behind.toFixed(2)} behind`}`;
   return `<div class="lineup-figure over-figure ${neg?'is-neg':'is-pos'}${crown?' is-leader':''}" role="group" aria-label="${label}" data-lineup-manager="${esc(n.id)}" data-over-id="${esc(n.id)}" style="${hjChJacket(i)};--over-shift:${ratio.toFixed(4)}"><b class="lineup-bar-value ${neg?'is-neg':'is-pos'}">${hjChSigned(r.total)}${r.missing.length?'*':''}</b><span class="${neg?'over-pit':'over-pedestal'}" aria-hidden="true"></span><div class="over-body">${hjChFigureArt(n,`over-head-${i}`,crown)}</div><span class="lineup-label"><span class="lineup-name manager-profile-trigger" data-manager="${esc(n.short)}" role="button" tabindex="0" aria-label="Open ${esc(n.short)} profile">${esc(n.short)}</span><span class="lineup-stat over-behind" aria-hidden="true">${crown?'<em>Leader</em>':`<b>${behind.toFixed(2)}</b><em>Behind</em>`}</span></span></div>`;
@@ -127,7 +127,7 @@ function hjChMvpCard(p){
 }
 function hjChMvp(model){
  const names=HJ_CHALLENGE_STATE.names,rows=model.totals.mvp,byId=new Map(rows.map(r=>[r.id,r])),max=Math.max(0,...rows.map(r=>r.total)),leaders=hjChLeaders(rows);
- const figures=names.map((n,i)=>{
+ const figures=hjChRanked(names,rows.map(r=>r.id)).map(({n,i})=>{
   const r=byId.get(n.id)||{total:0,tie:0,missing:[]},pct=max?100*r.total/max:0,crown=leaders.has(n.id),label=`${r.total}${r.missing.length?'*':''}`;
   return hjChLineupFigure({manager:n,index:i,key:'mvp',label:`${esc(n.short)}: ${r.total} MVP points, ${r.tie.toFixed(2)} MVP player points${crown?', current leader':''}`,above:hjChBar(n.id,r.total,pct,label,r.tie.toFixed(2)),crown});
  }).join('');
@@ -141,7 +141,7 @@ function hjChMvp(model){
 function hjChOpt(model){
  const names=HJ_CHALLENGE_STATE.names,rows=model.totals.optimizer,byId=new Map(rows.map(r=>[r.id,r])),leaders=hjChLeaders(rows),max=Math.max(0,...rows.map(r=>r.total));
  // Everyone rides the bench; the shortest bar (fewest points left behind) wears the crown.
- const figures=names.map((n,i)=>{
+ const figures=hjChRanked(names,rows.map(r=>r.id)).map(({n,i})=>{
   const r=byId.get(n.id)||{total:0,tie:0,missing:[]},pct=max?100*r.total/max:0,crown=leaders.has(n.id);
   return `<div class="lineup-figure is-seated${crown?' is-leader':''}" role="group" aria-label="${esc(n.short)}: ${r.total.toFixed(2)} points left on the bench${crown?', current leader':''}" data-lineup-manager="${esc(n.id)}" style="${hjChJacket(i)}">${hjChBar(n.id,r.total,pct,`${r.total.toFixed(2)}${r.missing.length?'*':''}`)}${hjChFigureArt(n,`opt-head-${i}`,crown,'seated')}<span class="lineup-label"><span class="lineup-name manager-profile-trigger" data-manager="${esc(n.short)}" role="button" tabindex="0" aria-label="Open ${esc(n.short)} profile">${esc(n.short)}</span></span></div>`;
  }).join('');
@@ -215,7 +215,7 @@ function hjChTitty(model){
  const max=Math.max(0,...rows.map(r=>r.total));
  // The leader follows the published tiebreak; an exact tie on both crowns everyone tied.
  const leaders=hjChLeaders(rows);
- const figures=names.map((n,i)=>{
+ const figures=hjChRanked(names,rows.map(r=>r.id)).map(({n,i})=>{
   const r=byId.get(n.id)||{total:0,tie:0,missing:[]},pct=max?100*r.total/max:0,crown=leaders.has(n.id);
   return hjChLineupFigure({manager:n,index:i,key:'titty',label:`${esc(n.short)}: ${r.total} titties${crown?', current leader':''}`,above:hjChBar(n.id,r.total,pct,`${r.total}${r.missing.length?'*':''}`),crown});
  }).join('');
@@ -227,6 +227,22 @@ function hjChTitty(model){
  const heat=weeks.length?`<div class="heat-wrap ch-heat"><table class="heat"><thead>${head}</thead><tbody>${body}</tbody></table></div>`:'<p class="challenge-live-note">The heatmap fills in when Week 1 kicks off.</p>';
  const legend=`<div class="legend"><span><span class="sw" style="background:rgba(185,138,46,.15)"></span>few</span><span><span class="sw" style="background:rgba(185,138,46,.9)"></span>many</span><span>${model.liveWeek?`Week ${model.liveWeek} in progress · updates live`:model.finalWeek?`Final through Week ${model.finalWeek}`:''}</span></div>`;
  return `<div class="titty-view">${hjChLineupView({id:'titty-lineup',fitKey:'tittyFit',label:'Titty Special season totals by manager',figures,count:names.length})}${rows.some(r=>r.missing.length)?'<p class="challenge-live-note">* Partial total. Missing weeks stay pending until ESPN supplies the records.</p>':''}<h4 class="aw-sub challenge-sub">Week-by-Week Heatmap</h4>${heat}${weeks.length?legend:''}</div>`;
+}
+// Every challenge lineup reads left to right from first place to last (owner, Nov 23). Each manager keeps his
+// own league-order index for anything tied to it (jacket color, art keys); only the order on screen changes.
+function hjChRanked(names,ids){
+ const pos=new Map(ids.map((id,k)=>[String(id),k]));
+ return names.map((n,i)=>({n,i})).sort((a,b)=>(pos.get(String(a.n.id))??1e9)-(pos.get(String(b.n.id))??1e9)||a.i-b.i);
+}
+// Last Man Standing order: the managers still alive first (this week's projected finish while a week is on,
+// from scripts/lms-live.js; otherwise season points for), then the eliminated, most recently out first.
+function hjChLmsOrder(model,names){
+ const data=HJ_LEAGUE_STATE?.data,alive=new Set(model.alive.map(String)),live=typeof hjLmsLiveRank==='function'?hjLmsLiveRank(model):null;
+ const pf=id=>Number((data?.teams||[]).find(t=>String(t.id)===String(id))?.record?.overall?.pointsFor)||0;
+ const up=live?new Map(live.map((id,k)=>[String(id),k])):null;
+ const standing=names.filter(n=>alive.has(String(n.id))).sort((a,b)=>up&&up.has(String(a.id))&&up.has(String(b.id))?up.get(String(a.id))-up.get(String(b.id)):pf(b.id)-pf(a.id)).map(n=>n.id);
+ const out=[...model.eliminations].sort((a,b)=>b.week-a.week).map(e=>e.id);
+ return [...standing,...out];
 }
 function hjChJacket(index){
  const palette=['#26546b','#426575','#1d405b','#4f6070','#345e65','#264a67','#53647a','#385d76','#41667c','#34475e'];
@@ -267,7 +283,7 @@ function hjChLmsRows(model,names){
 }
 function hjChLms(model){
  const names=HJ_CHALLENGE_STATE.names,eliminated=new Map(model.eliminations.map(e=>[e.id,e]));
- const figures=names.map((n,i)=>hjChLmsFigure(n,eliminated.get(n.id),i)).join('');
+ const figures=hjChRanked(names,hjChLmsOrder(model,names)).map(({n,i})=>hjChLmsFigure(n,eliminated.get(n.id),i)).join('');
  const history=hjChLmsRows(model,names);
  const fit=HJ_CHALLENGE_STATE.lmsFit;
  return `<div class="lms-view lineup-view lms-survival-view${fit?' is-fit':''}" data-fit-key="lmsFit"><div class="lms-stage lineup-stage" style="touch-action:manipulation" tabindex="0" role="group" aria-label="Last Man Standing manager lineup"><div class="lineup" id="lms-lineup" style="--lineup-count:${names.length}"><div class="lineup-row">${figures}</div></div></div>${hjChZoomButtons(fit,'lms-lineup')}</div><h4 class="aw-sub challenge-sub">Weekly Low Scores &amp; Eliminations</h4>${model.lmsBlocked?`<p class="challenge-pending" role="status">${esc(model.lmsBlocked)}</p>`:''}${hjChTable(['Week','Lowest Score','LMS Elimination'],history,'week-table lms-week-table')}`;
