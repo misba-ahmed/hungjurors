@@ -1,10 +1,14 @@
 /* Last Man Standing › this week's scores above the heads (scripts/lms-live.js). */
 .lineup.has-live-tags{padding-top:48px}
 @media(max-width:600px){.lineup.has-live-tags{padding-top:38px}}
-.lms-live-tag{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:.15em;
+.lms-live-tag{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:.15em;
+ margin:0;padding:.3em .45em;border:0;border-radius:7px;background:transparent;cursor:pointer;appearance:none;-webkit-tap-highlight-color:transparent;transition:background .15s,box-shadow .15s;
  color:#14324f;font-size:13px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lms-view.is-fit .lms-live-tag{font-size:clamp(7px,1.7cqi,13px)}
 .lms-live-tag b{font:850 1em/1 var(--sans)}
 .lms-live-tag i{color:#6f7d8a;font:italic 500 .82em/1 var(--sans)}
 .lms-live-tag.is-danger b,.lms-live-tag.is-danger i{color:#b3262f}
 .lms-live-tag.is-tie b,.lms-live-tag.is-tie i{color:#c27a14}
+/* Tap/hover: a soft raised card behind the numbers, never an underline. */
+.lms-live-tag:hover,.lms-live-tag:focus-visible{background:#fffdf7;box-shadow:0 2px 8px #14324f2e,0 0 0 1px #14324f14;outline:none;text-decoration:none}
+.lms-live-tag:active{box-shadow:0 1px 3px #14324f33}

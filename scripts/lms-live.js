@@ -3,7 +3,8 @@
  * While the current regular-season week is being played (or before kickoff), every manager still alive gets his
  * current score above his figure with ESPN's projected finish under it in plain italics (the live projected total
  * the Matchup tab and the roster note use; before kickoff ESPN's original projection). The manager projected
- * lowest is shown in red; a projected tie in orange (the league rules have no LMS tiebreaker). Once the week is
+ * lowest is shown in red; a projected tie in orange (the league rules have no LMS tiebreaker). Tapping the numbers
+ * opens that manager's matchup in League HQ › Matchups (the Wire's [data-wire-matchup] handler in index.html). Once the week is
  * final the elimination shows in the table below as before, and the tags go away.
  */
 (function(){
@@ -21,7 +22,8 @@
    const started=!!live.started||(scoreboard!==null&&Math.abs(scoreboard)>.0001);
    const projection=started?(hjAdjustedEspnProjection(side)??original):original;
    const left=hjPlayersLeft(hjRosterEntries(team),week,data);
-   rows.push({id:String(id),short:hjMatchManager(team,data)||hjOwnerName(team,data),score,projection,original,left,final:!!live.final,started});
+   const game=matchup.matchup,key=game?.home&&game?.away?`${week}:${game.home.teamId}:${game.away.teamId}`:'';
+   rows.push({id:String(id),short:hjMatchManager(team,data)||hjOwnerName(team,data),key,score,projection,original,left,final:!!live.final,started});
   }
   if(rows.some(r=>r.projection===null))return null;
   rows.sort((a,b)=>a.projection-b.projection);
@@ -39,7 +41,7 @@
    const r=byId.get(id);if(!r)return all;
    const danger=id===low;
    const one=v=>Number.isFinite(v)?v.toFixed(1):'—';
-   return `${all}<span class="lms-live-tag${danger?' is-danger':''}${danger&&d.tie?' is-tie':''}" title="${esc(r.short)}: ${fmt(r.score)} now, ESPN ${d.started?'projected finish':'projection'} ${fmt(r.projection)}${danger?(d.tie?' (too close to call)':' (projected lowest)'):''}"><b>${one(r.score)}</b><i>${one(r.projection)}</i></span>`;
+   return `${all}<button type="button" class="lms-live-tag${danger?' is-danger':''}${danger&&d.tie?' is-tie':''}"${r.key?` data-wire-matchup="${esc(r.key)}"`:''} aria-label="Open ${esc(r.short)}'s Week ${d.week} matchup: ${fmt(r.score)}, projected ${fmt(r.projection)}" title="${esc(r.short)}: ${fmt(r.score)} now, ESPN ${d.started?'projected finish':'projection'} ${fmt(r.projection)}${danger?(d.tie?' (too close to call)':' (projected lowest)'):''}"><b>${one(r.score)}</b><i>${one(r.projection)}</i></button>`;
   });
   html=html.replace('<div class="lineup" id="lms-lineup"','<div class="lineup has-live-tags" id="lms-lineup"');
   return html;
